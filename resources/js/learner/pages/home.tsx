@@ -7,6 +7,7 @@ import { InstallCard, QuizCard, SpotlightCard } from '../components/cards';
 import { OfflineBanner, Page, SectionTitle } from '../components/page';
 import { useActivePack, useAsync, usePending, useQuizStatus, useQuizzes, useRecentTools, useToolCounts } from '../lib/hooks';
 import { cached } from '../lib/db';
+import { APP_VERSION } from '../lib/installer';
 import { classOverview } from '../lib/instructor';
 import { useNetwork } from '../lib/network';
 import { ServerPackSource } from '../lib/packSources';
@@ -29,7 +30,7 @@ export function UpdateBanner() {
     const [latest, setLatest] = useState<string | null>(null);
     useEffect(() => {
         if (!online || !pack) return;
-        new ServerPackSource().getLatestManifest().then((m) => setLatest(m && isNewer(m.packVersion, pack.version) ? m.packVersion : null)).catch(() => setLatest(null));
+        new ServerPackSource().getUpdates(APP_VERSION).then(({ installable: m }) => setLatest(m && isNewer(m.packVersion, pack.version) ? m.packVersion : null)).catch(() => setLatest(null));
     }, [online, pack?.version]); // eslint-disable-line react-hooks/exhaustive-deps
     if (!online || !latest) return null;
     return (

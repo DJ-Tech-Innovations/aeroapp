@@ -1,4 +1,4 @@
-import { compareSemver, type PackManifest } from '@/shared';
+import { appSatisfies, compareSemver, type PackManifest } from '@/shared';
 import { api } from './api';
 
 export interface DownloadProgress { received: number; total: number }
@@ -47,6 +47,15 @@ export class ServerPackSource implements PackSource {
     async getLatestManifest() {
         const { packs } = await api.get<{ packs: PackManifest[] }>('/packs');
         return [...packs].sort((a, b) => compareSemver(b.packVersion, a.packVersion))[0] ?? null;
+    }
+    /**
+     * The newest pack overall, and the newest one this app version can install. They differ when a newer pack needs
+     * a newer app: learners still get every update up to that point instead of being stuck on what they have.
+     */
+    async getUpdates(appVersion: string): Promise<{ latest: PackManifest | null; installable: PackManifest | null }> {
+        const { packs } = await api.get<{ packs: PackManifest[] }>('/packs');
+        const sorted = [...packs].sort((a, b) => compareSemver(b.packVersion, a.packVersion));
+        return { latest: sorted[0] ?? null, installable: sorted.find((p) => appSatisfies(appVersion, p.minAppVersion)) ?? null };
     }
     async getManifest(version: string) {
         const { packs } = await api.get<{ packs: PackManifest[] }>('/packs');
