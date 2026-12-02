@@ -95,3 +95,19 @@ it('does not mark tools as updated when an unchanged export is imported again', 
     $diff = PackDiff::diff($before, PackService::buildPayload());
     expect($diff['toolsUpdated'])->toBe([])->and($diff['toolsAdded'])->toBe([]);
 });
+
+it('refuses a minimum app version newer than the deployed app, so learners cannot get stuck', function () {
+    config(['aeroapp.version' => '1.1.0']);
+    $this->actingAs(userWithRole('admin'))->post('/admin/packs', ['version' => '1.3.0', 'minAppVersion' => '1.3.0'])->assertSessionHasErrors('minAppVersion');
+    expect(ContentPack::find('1.3.0'))->toBeNull();
+    $this->actingAs(userWithRole('admin'))->post('/admin/packs', ['version' => '1.3.0', 'minAppVersion' => '1.1.0'])->assertSessionHas('success');
+});
+
+it('repairs packs whose minimum app version was set above the deployed app', function () {
+    config(['aeroapp.version' => '1.1.0']);
+    ContentPack::find('1.2.0')->update(['min_app_version' => '1.6.0']);
+    $this->artisan('packs:check-min-app')->assertSuccessful();
+    expect(ContentPack::find('1.2.0')->min_app_version)->toBe('1.6.0');
+    $this->artisan('packs:check-min-app --fix')->assertSuccessful();
+    expect(ContentPack::find('1.2.0')->min_app_version)->toBe('1.1.0');
+});

@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { Alert, Badge, Button, Card, Chip, cn, Icon, KV, ProgressBar, Segmented, Switch } from '@/components/ui';
-import { appSatisfies, compareSemver, fmtBytes, fmtDate, type PackChangelog, type PackManifest } from '@/shared';
+import { compareSemver, fmtBytes, fmtDate, type PackChangelog, type PackManifest } from '@/shared';
 import { Page, PageTitle } from '../components/page';
 import { haptic } from '../lib/haptics';
 import { useActivePack } from '../lib/hooks';
@@ -92,7 +92,7 @@ export function Settings() {
 
 type Phase =
     | { k: 'idle' } | { k: 'checking' } | { k: 'upToDate'; current: string } | { k: 'offline' } | { k: 'tooOld'; required: string }
-    | { k: 'available'; current: string; manifest: PackManifest } | { k: 'installing'; stage: InstallStage; frac: number }
+    | { k: 'available'; current: string; manifest: PackManifest; newerNeedsApp: string | null } | { k: 'installing'; stage: InstallStage; frac: number }
     | { k: 'done'; version: string } | { k: 'failed'; message: string; kept: string };
 
 const STEPS: { stage: InstallStage; label: string }[] = [
@@ -126,13 +126,14 @@ export function Updates() {
         if (!navigator.onLine) return setPhase({ k: 'offline' });
         setPhase({ k: 'checking' });
         try {
-            const [latest, current] = await Promise.all([source.getLatestManifest(), getActivePackVersion()]);
+            const [{ latest, installable }, current] = await Promise.all([source.getUpdates(APP_VERSION), getActivePackVersion()]);
             const now = new Date().toISOString();
             try { localStorage.setItem('aeroapp.lastChecked', now); } catch { /* ignore */ }
             setLastChecked(now);
             if (!latest || !current || compareSemver(latest.packVersion, current) <= 0) return setPhase({ k: 'upToDate', current: current ?? '—' });
-            if (!appSatisfies(APP_VERSION, latest.minAppVersion)) return setPhase({ k: 'tooOld', required: latest.minAppVersion });
-            setPhase({ k: 'available', current, manifest: latest });
+            // Offer the newest pack this app can install, even when an even newer one needs an app update first.
+            if (!installable || compareSemver(installable.packVersion, current) <= 0) return setPhase({ k: 'tooOld', required: latest.minAppVersion });
+            setPhase({ k: 'available', current, manifest: installable, newerNeedsApp: installable.packVersion !== latest.packVersion ? latest.packVersion : null });
         } catch (e) { setPhase({ k: 'failed', message: (e as Error).message, kept: pack?.version ?? '—' }); }
     };
     const install = async (manifest: PackManifest, kept: string) => {
@@ -172,6 +173,7 @@ export function Updates() {
                     <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-bold text-text">v{phase.manifest.packVersion} is available</h2><Badge tone="primary" icon="download">{fmtBytes(phase.manifest.sizeBytes)}</Badge></div>
                     <p className="text-sm text-muted">From v{phase.current} · {phase.manifest.toolCount} tools · {phase.manifest.quizCount} quizzes · released {fmtDate(phase.manifest.releasedAt)}</p>
                     <Changes c={phase.manifest.changelog} />
+                    {phase.newerNeedsApp ? <Alert tone="info">v{phase.newerNeedsApp} is also out but needs a newer app version. Install this one now; v{phase.newerNeedsApp} will be offered after the app updates.</Alert> : null}
                     {forceFail ? <Alert tone="danger" title="Demo">This install will fail on purpose and roll back.</Alert> : null}
                     <Button block size="lg" icon="cloud-download" onClick={() => install(phase.manifest, phase.current)}>Download & install</Button>
                 </Card>

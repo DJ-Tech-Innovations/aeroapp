@@ -160,6 +160,11 @@ final class PackService
         if (! preg_match(Semver::PATTERN, $minAppVersion)) {
             $err('minAppVersion', 'Minimum app version must look like 1.0.0.');
         }
+        // A pack that needs a newer app than the one deployed can never be installed: learners would be stuck forever.
+        $appVersion = config('aeroapp.version');
+        if (Semver::compare($minAppVersion, $appVersion) > 0) {
+            $err('minAppVersion', "The deployed app is v{$appVersion}, so no learner could install a pack that needs v{$minAppVersion}. This is the app version, not the pack version: use {$appVersion} or lower.");
+        }
         if (ContentPack::find($version)) {
             $err('version', "Version {$version} already exists. Versions are immutable.");
         }

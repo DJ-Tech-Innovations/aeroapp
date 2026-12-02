@@ -74,7 +74,7 @@ export default function Packs(p: Props) {
                         <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="space-y-4 rounded-2xl bg-surface-2/70 p-4">
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <Field label="New version" required error={form.errors.version} hint="Higher than the latest."><Input value={form.data.version} onChange={(e) => form.setData('version', e.target.value)} className="font-mono" /></Field>
-                                <Field label="Min. app version" required error={form.errors.minAppVersion} hint={`This app is v${p.appVersion}.`}><Input value={form.data.minAppVersion} onChange={(e) => form.setData('minAppVersion', e.target.value)} className="font-mono" /></Field>
+                                <Field label="Min. app version" required error={form.errors.minAppVersion} hint={`The app version learners need (not the pack version). The deployed app is v${p.appVersion}, so use that or lower.`}><Input value={form.data.minAppVersion} onChange={(e) => form.setData('minAppVersion', e.target.value)} className="font-mono" /></Field>
                             </div>
                             <Field label="Release notes" hint="Shown to learners in the changelog."><Textarea rows={3} value={form.data.notes} onChange={(e) => form.setData('notes', e.target.value)} placeholder="What's new in this pack?" /></Field>
                             <Button type="submit" block icon="box" disabled={blocked} loading={form.processing}>Build & publish v{form.data.version}</Button>
