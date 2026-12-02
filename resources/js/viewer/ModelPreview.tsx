@@ -3,6 +3,7 @@ import { Component, Suspense, useEffect, useMemo, type ReactNode } from 'react';
 import { Box3, CanvasTexture, SRGBColorSpace, Vector3 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { StudioLighting } from './StudioLighting';
 
 export type Vec3 = [number, number, number];
 export interface PreviewHotspot { label: string; position: Vec3 | null }
@@ -84,9 +85,7 @@ export default function ModelPreview({ url, hotspots = [], placing = null, onPla
   return (
     <LoadError key={url}>
       <Canvas camera={{ position: [0, 0.4, 2.4], fov: 42 }} dpr={[1, 2]} style={{ cursor: placing != null ? 'crosshair' : 'grab', touchAction: 'none' }}>
-        <ambientLight intensity={0.9} />
-        <directionalLight position={[3, 4, 5]} intensity={2.2} />
-        <directionalLight position={[-4, -2, -3]} intensity={0.8} color="#7FA8FF" />
+        <StudioLighting />
         <Suspense fallback={null}>
           <Model url={url} placing={placing} onPlace={onPlace} />
         </Suspense>

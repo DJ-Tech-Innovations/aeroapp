@@ -59,8 +59,9 @@ class SettingsController extends Controller
             'aiModel' => ['required', Rule::in(['latest', 'meshy-6', 'meshy-6-lite'])],
             'targetPolycount' => ['required', 'integer', 'min:1000', 'max:300000'],
             'enablePbr' => ['boolean'],
+            'texturePrompt' => ['nullable', 'string', 'max:800'], // Meshy's limit; empty = texture from the photos alone
         ]);
-        AppSetting::put('meshy', $data);
+        AppSetting::put('meshy', [...$data, 'texturePrompt' => trim((string) ($data['texturePrompt'] ?? ''))]);
 
         return back()->with('success', '3D generation defaults saved.');
     }

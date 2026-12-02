@@ -4,6 +4,7 @@ import type { Group } from 'three';
 import type { Tool } from '@/shared';
 import { createViewState, panBy, resetView, rollBy, rotateBy, spinY, zoomBy, type ViewState } from './controls';
 import { ToolModel } from './ToolModel';
+import { StudioLighting } from './StudioLighting';
 
 export interface ToolViewerProps {
   tool: Tool;
@@ -108,9 +109,7 @@ export default function ToolViewer({ tool, animation = null, playing = false, au
       aria-label={`3D model of ${tool.name}. Drag to rotate, pinch or scroll to zoom, double-tap to reset.`}
     >
       <Canvas camera={{ position: [0, 0, CAM_Z], fov: 42 }} dpr={reduce3D ? 1 : [1, 2]} gl={{ antialias: !reduce3D, powerPreference: 'high-performance' }}>
-        <ambientLight intensity={0.9} />
-        <directionalLight position={[3, 4, 5]} intensity={2.2} />
-        <directionalLight position={[-4, -2, -3]} intensity={0.8} color="#7FA8FF" />
+        <StudioLighting />
         <Suspense fallback={null}>
           <Rig view={view}>
             <ToolModel file={tool.model3d.file} fallback={tool.model3d.fallback} brand={tool.brand} animation={animation} playing={playing} lowQuality={reduce3D}

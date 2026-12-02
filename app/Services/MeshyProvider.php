@@ -15,7 +15,12 @@ final class MeshyProvider
 {
     private const API = 'https://api.meshy.ai/openapi/v1';
 
-    public const DEFAULTS = ['aiModel' => 'latest', 'targetPolycount' => 30000, 'enablePbr' => true];
+    /** Steers Meshy's texturing toward bright, true-to-photo materials (it tends to bake metal as dark or black). */
+    public const TEXTURE_PROMPT = 'Bright, clean, evenly lit studio textures with true-to-photo colors. Keep metal parts light silver, '
+        .'brushed steel or chrome exactly as in the photos, never dark grey or black. No baked-in shadows, no dark reflections, '
+        .'no dirt or grime. Plastic and rubber parts keep their real colors. Clear, sharp details and readable markings.';
+
+    public const DEFAULTS = ['aiModel' => 'latest', 'targetPolycount' => 30000, 'enablePbr' => true, 'texturePrompt' => self::TEXTURE_PROMPT];
 
     public function __construct(private string $key, private array $config) {}
 
@@ -41,6 +46,7 @@ final class MeshyProvider
             'image_urls' => $imageDataUris, 'ai_model' => $this->config['aiModel'], 'should_texture' => true,
             'enable_pbr' => (bool) $this->config['enablePbr'], 'should_remesh' => true, 'topology' => 'triangle',
             'target_polycount' => (int) $this->config['targetPolycount'], 'target_formats' => ['glb'],
+            ...(($prompt = trim((string) ($this->config['texturePrompt'] ?? ''))) !== '' ? ['texture_prompt' => mb_substr($prompt, 0, 800)] : []),
         ]);
 
         return (string) ($r['result'] ?? throw new RuntimeException('Meshy did not return a task id.'));

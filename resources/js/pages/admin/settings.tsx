@@ -6,7 +6,7 @@ import { PageHeader } from '@/layouts/admin-layout';
 interface Secret { set: boolean; last4: string | null; source: string | null; updatedAt: string | null }
 interface Props {
     tab: string; organization: { name: string; tagline?: string }; loginScreen: { headline: string; message: string };
-    meshy: { aiModel: string; targetPolycount: number; enablePbr: boolean }; secrets: Record<'meshy' | 'anthropic', Secret>;
+    meshy: { aiModel: string; targetPolycount: number; enablePbr: boolean; texturePrompt: string }; secrets: Record<'meshy' | 'anthropic', Secret>;
 }
 
 const TABS = [
@@ -98,6 +98,7 @@ export default function Settings(p: Props) {
                                         <Field label="Target polycount" error={meshy.errors.targetPolycount}><Input type="number" min={1000} max={300000} step={1000} value={meshy.data.targetPolycount} onChange={(e) => meshy.setData('targetPolycount', Number(e.target.value))} /></Field>
                                     </div>
                                     <div className="rounded-xl bg-surface-2 px-4"><Switch checked={meshy.data.enablePbr} onChange={(v) => meshy.setData('enablePbr', v)} label="Physically based materials (PBR)" description="More realistic metal and plastic, slightly larger files." /></div>
+                                    <Field label="Texture instructions" error={meshy.errors.texturePrompt} hint={`Tells Meshy how the surfaces should look, e.g. bright and not dark. Leave empty to texture from the photos alone. ${meshy.data.texturePrompt.length}/800`}><Textarea rows={4} maxLength={800} value={meshy.data.texturePrompt} onChange={(e) => meshy.setData('texturePrompt', e.target.value)} /></Field>
                                     <div className="flex justify-end"><Button type="submit" icon="disk" loading={meshy.processing} disabled={!meshy.isDirty}>Save</Button></div>
                                 </form>
                             </Card>
