@@ -23,7 +23,7 @@ export function QuizList() {
                                 const list = quizzes.filter((q) => q.mode === mode);
                                 if (!list.length) return null;
                                 return (
-                                    <section key={mode} className="space-y-3">
+                                    <section key={mode} data-tour={`quizzes-${mode}`} className="space-y-3">
                                         <SectionTitle title={mode === 'exam' ? 'Exams' : 'Practice quizzes'} />
                                         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{list.map((q) => <QuizCard key={q.id} quiz={q} />)}</div>
                                     </section>
@@ -61,12 +61,12 @@ export function QuizIntro() {
     return (
         <Page>
             <PageTitle back="/quizzes" eyebrow={exam ? 'Exam' : 'Practice quiz'} title={quiz.title} subtitle={quiz.description} />
-            <div className="grid grid-cols-3 gap-3">
+            <div data-tour="quiz-facts" className="grid grid-cols-3 gap-3">
                 {[['Questions', n, 'list'], ['Time', quiz.timeLimitSec ? `${Math.round(quiz.timeLimitSec / 60)} min` : '∞', 'clock-three'], ['Pass mark', `${quiz.passingPercent}%`, 'flag']].map(([l, v, i]) => (
                     <Card key={l as string} className="p-4 text-center"><Icon name={i as string} className="text-lg text-primary" /><p className="mt-1 text-xl font-bold tabular-nums text-text">{v}</p><p className="text-xs text-muted">{l}</p></Card>
                 ))}
             </div>
-            <Card>
+            <Card data-tour="quiz-rules">
                 <KV k="Attempts" v={quiz.maxAttempts == null ? 'Unlimited' : `${st?.left ?? quiz.maxAttempts} of ${quiz.maxAttempts} left`} />
                 <KV k="Feedback" v={exam ? 'After you submit' : 'Right after each question'} />
                 <KV k="Question pool" v={quiz.drawCount && quiz.drawCount < quiz.questions.length ? `${n} drawn at random from ${quiz.questions.length}` : 'All questions'} />
@@ -74,11 +74,11 @@ export function QuizIntro() {
             </Card>
             {blocked ? <div className="rounded-xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm font-medium text-text">You've used all attempts for this exam.</div> : null}
             {exam && !st?.open && !blocked ? <div className="flex gap-3 rounded-xl border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-text-2"><Icon name="triangle-warning" className="mt-0.5 text-warning" />Once you start, the timer keeps running even if you leave the app, and the attempt counts as used.</div> : null}
-            <Button size="lg" icon={st?.open ? 'play' : exam ? 'stopwatch' : 'play'} onClick={go} loading={busy} disabled={blocked}>{st?.open ? 'Resume attempt' : exam ? 'Start exam' : 'Start quiz'}</Button>
+            <Button data-tour="quiz-start" size="lg" icon={st?.open ? 'play' : exam ? 'stopwatch' : 'play'} onClick={go} loading={busy} disabled={blocked}>{st?.open ? 'Resume attempt' : exam ? 'Start exam' : 'Start quiz'}</Button>
             {done.length ? (
                 <>
                     <SectionTitle title="Your attempts" />
-                    <div className="space-y-2">
+                    <div data-tour="quiz-attempts" className="space-y-2">
                         {done.map((a) => {
                             const p = Math.round((a.score / (a.maxScore || 1)) * 100);
                             return (

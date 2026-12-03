@@ -55,7 +55,7 @@ export default function QuizEditor({ quiz, published, tools }: { quiz: Quiz | nu
 
             <fieldset disabled={!manage} className="grid gap-6 xl:grid-cols-[360px_1fr]">
                 <div className="space-y-6">
-                    <Card padded={false} className="xl:sticky xl:top-24">
+                    <Card data-tour="quiz-settings" padded={false} className="xl:sticky xl:top-24">
                         <CardHeader icon="settings-sliders" title="Settings" />
                         <div className="space-y-4 p-5">
                             <Segmented value={f.mode} onChange={(mode) => setF({ ...f, mode })} className="w-full" options={[{ value: 'quiz', label: 'Quiz', icon: 'interrogation' }, { value: 'exam', label: 'Exam', icon: 'stopwatch' }]} />
@@ -73,7 +73,7 @@ export default function QuizEditor({ quiz, published, tools }: { quiz: Quiz | nu
                     </Card>
                 </div>
 
-                <div className="min-w-0 space-y-3">
+                <div data-tour="quiz-questions" className="min-w-0 space-y-3">
                     {qs.map((q, i) => {
                         const tool = tools.find((t) => t.id === q.toolId);
                         const isOpen = open === i;
@@ -126,7 +126,7 @@ export default function QuizEditor({ quiz, published, tools }: { quiz: Quiz | nu
                             </Card>
                         );
                     })}
-                    <button type="button" onClick={() => { setQs((a) => [...a, blank()]); setOpen(qs.length); }} className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border-strong py-5 text-sm font-semibold text-muted transition hover:border-primary hover:text-primary">
+                    <button data-tour="quiz-add" type="button" onClick={() => { setQs((a) => [...a, blank()]); setOpen(qs.length); }} className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border-strong py-5 text-sm font-semibold text-muted transition hover:border-primary hover:text-primary">
                         <Icon name="add" />Add question
                     </button>
                 </div>

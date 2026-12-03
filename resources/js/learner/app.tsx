@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router';
 import { Toaster } from 'sonner';
 import { ConfirmProvider, TooltipProvider } from '@/components/ui';
 import { AppShell } from './components/shell';
+import { TourOverlay } from '@/components/tour';
 import { startNetworkMonitor, useNetwork } from './lib/network';
 import { captureInstallPrompt, registerServiceWorker } from './lib/pwa';
 import { useSession } from './lib/session';
@@ -49,7 +50,7 @@ function Providers({ children }: { children: ReactNode }) {
         document.addEventListener('visibilitychange', check);
         return () => document.removeEventListener('visibilitychange', check);
     }, []);
-    return <>{children}</>;
+    return <>{children}<TourOverlay /></>;
 }
 
 export default function App() {

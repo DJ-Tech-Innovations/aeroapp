@@ -6,7 +6,7 @@ import type { Paginated } from '@/types';
 /** Responsive table: horizontal scroll on phones, sticky header, zebra-free clean rows. */
 export function Table({ head, children, className, empty }: { head: (ReactNode | { label: ReactNode; className?: string })[]; children: ReactNode; className?: string; empty?: ReactNode }) {
     return (
-        <div className={cn('overflow-hidden rounded-2xl bg-surface shadow-card', className)}>
+        <div data-tour="table" className={cn('overflow-hidden rounded-2xl bg-surface shadow-card', className)}>
             <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm sm:min-w-[640px]">
                     <thead className="border-b border-border bg-surface-2/60">
@@ -71,7 +71,7 @@ export function useFilters<T extends Record<string, string>>(initial: T, url?: s
 }
 
 export function Toolbar({ children, className }: { children: ReactNode; className?: string }) {
-    return <Card padded={false} className={cn('mb-4 flex flex-col gap-3 p-3 sm:flex-row sm:flex-wrap sm:items-center', className)}>{children}</Card>;
+    return <Card data-tour="filters" padded={false} className={cn('mb-4 flex flex-col gap-3 p-3 sm:flex-row sm:flex-wrap sm:items-center', className)}>{children}</Card>;
 }
 
 export function SearchInput({ value, onChange, placeholder = 'Search…', className }: { value: string; onChange: (v: string) => void; placeholder?: string; className?: string }) {

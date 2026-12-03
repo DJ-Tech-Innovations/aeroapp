@@ -48,7 +48,7 @@ export default function Media({ media, filters, usage, maxMb }: Props) {
             ]} />
 
             {manage ? (
-                <div onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); upload(e.dataTransfer.files); }}
+                <div data-tour="media-upload" onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); upload(e.dataTransfer.files); }}
                     className={cn('mb-6 flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-10 text-center transition', drag ? 'border-primary bg-primary-soft' : 'border-border-strong bg-surface')}>
                     <span className="flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-2xl text-primary-soft-fg"><Icon name="cloud-upload" /></span>
                     <div>

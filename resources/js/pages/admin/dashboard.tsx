@@ -70,7 +70,7 @@ export default function Dashboard(p: Props) {
                 </>}
             />
 
-            <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+            <div data-tour="dash-stats" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
                 <StatCard label="Tools" value={s.tools} icon="tools" hint={s.toolsDraft ? `${s.toolsDraft} draft` : 'All published'} />
                 <StatCard label="Quizzes & exams" value={s.quizzes} icon="list-check" tone="info" hint={`${s.attempts} attempts submitted`} />
                 <StatCard label="Users" value={s.users} icon="users" tone="success" hint={`${s.activeUsers} active in 30 days`} />
@@ -78,12 +78,12 @@ export default function Dashboard(p: Props) {
             </div>
 
             <div className="mt-6 grid gap-6 xl:grid-cols-3">
-                <Card padded={false} className="xl:col-span-2">
+                <Card data-tour="dash-activity" padded={false} className="xl:col-span-2">
                     <CardHeader title="Quiz activity" description="Submitted attempts per day (last 14 days)" icon="chart-histogram" actions={can(user, 'reports.view') ? <Link href="/admin/results" className="text-sm font-semibold text-primary hover:underline">View results</Link> : null} />
                     <div className="p-5"><AttemptsChart data={p.activityChart} /></div>
                 </Card>
 
-                <Card padded={false}>
+                <Card data-tour="dash-pack" padded={false}>
                     <CardHeader title="Content pack" description={p.latestPack ? `Live: v${p.latestPack.version}` : 'Nothing published yet'} icon="box" />
                     <div className="space-y-4 p-5">
                         {p.latestPack ? (
@@ -113,7 +113,7 @@ export default function Dashboard(p: Props) {
             </div>
 
             <div className="mt-6 grid gap-6 xl:grid-cols-3">
-                <Card padded={false} className="xl:col-span-2">
+                <Card data-tour="dash-recent" padded={false} className="xl:col-span-2">
                     <CardHeader title="Recent activity" description="Latest changes made in the portal" icon="time-past" actions={can(user, 'audit.view') ? <Link href="/admin/audit" className="text-sm font-semibold text-primary hover:underline">Audit trail</Link> : null} />
                     {p.recent.length ? (
                         <ul className="divide-y divide-border">
@@ -131,7 +131,7 @@ export default function Dashboard(p: Props) {
                 </Card>
 
                 <div className="space-y-6">
-                    <Card padded={false}>
+                    <Card data-tour="dash-attention" padded={false}>
                         <CardHeader title="Needs attention" description="Lowest average scores" icon="triangle-warning" />
                         {p.topMissed.length ? (
                             <ul className="space-y-3 p-5">

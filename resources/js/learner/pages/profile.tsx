@@ -41,7 +41,7 @@ export function Profile() {
 
     return (
         <Page>
-            <Card className="relative overflow-hidden p-0">
+            <Card data-tour="profile-card" className="relative overflow-hidden p-0">
                 <div className="h-24 bg-gradient-to-r from-blue-950 via-blue-800 to-blue-600"><div className="bg-grid h-full w-full opacity-40" /></div>
                 <div className="-mt-10 flex flex-col items-center px-5 pb-5 text-center sm:flex-row sm:items-end sm:gap-4 sm:text-left">
                     <Avatar src={profile.avatarUrl} name={profile.fullName} size={88} className="ring-4" />
@@ -57,7 +57,7 @@ export function Profile() {
             </Card>
             <OfflineBanner />
             {pending?.total ? (
-                <Card className="flex flex-col gap-3 border border-info/30 bg-info-soft sm:flex-row sm:items-center">
+                <Card data-tour="profile-sync" className="flex flex-col gap-3 border border-info/30 bg-info-soft sm:flex-row sm:items-center">
                     <Icon name="cloud-upload" className="text-2xl text-info" />
                     <div className="flex-1"><p className="font-semibold text-text">{pending.total} change{pending.total > 1 ? 's' : ''} waiting to sync</p><p className="text-sm text-muted">{pending.attempts} attempt{pending.attempts === 1 ? '' : 's'}{pending.profile ? ' · profile edits' : ''}. They upload automatically when you're online.</p></div>
                     <Button variant="secondary" icon="refresh" onClick={doSync} loading={syncing} disabled={!online}>Sync now</Button>
@@ -66,14 +66,14 @@ export function Profile() {
 
             <SectionTitle title={isStudent ? 'My progress' : 'Class overview'} />
             {isStudent ? (
-                <div className="grid grid-cols-2 gap-3">
+                <div data-tour="profile-stats" className="grid grid-cols-2 gap-3">
                     <StatCard label="Tools viewed" value={stats?.toolsViewed ?? 0} icon="eye" />
                     <StatCard label="Quizzes taken" value={stats?.quizzesTaken ?? 0} icon="list-check" tone="info" />
                     <StatCard label="Average score" value={stats?.averageScore != null ? `${stats.averageScore}%` : '—'} icon="chart-histogram" tone="success" />
                     <StatCard label="Learning streak" value={`${stats?.streak ?? 0} day${stats?.streak === 1 ? '' : 's'}`} icon="flame" tone="signal" />
                 </div>
             ) : (
-                <div className="grid grid-cols-2 gap-3">
+                <div data-tour="profile-stats" className="grid grid-cols-2 gap-3">
                     <StatCard label="Students" value={overview.data?.students ?? '—'} icon="users" />
                     <StatCard label="Class average" value={overview.data ? `${overview.data.averageScore}%` : '—'} icon="chart-histogram" tone="success" />
                 </div>
@@ -99,7 +99,7 @@ export function Profile() {
                 </>
             ) : null}
 
-            <Card padded={false} className="divide-y divide-border">
+            <Card data-tour="profile-menu" padded={false} className="divide-y divide-border">
                 {[['/profile/edit', 'pencil', 'Edit profile'], ['/profile/password', 'key', 'Change password'], ['/settings', 'settings', 'Settings']].map(([to, icon, label]) => (
                     <Link key={to} to={to} className="flex items-center gap-3 px-4 py-3.5 hover:bg-surface-2/60"><Icon name={icon} className="text-muted" /><span className="flex-1 font-medium text-text">{label}</span><Icon name="angle-right" className="text-muted" /></Link>
                 ))}

@@ -57,7 +57,7 @@ export default function ToolImport({ total, maxRows, maxMb }: { total: number; m
         <>
             <Head title="Import / Export tools" />
             <PageHeader back="/admin/tools" title="Import / Export" description="Edit many tools at once in Excel. Nothing is saved until every row is valid — the import is all or nothing." />
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div data-tour="import-steps" className="grid gap-4 lg:grid-cols-2">
                 <Step n={1} title="Download the template or an export">
                     <p>The workbook has dropdowns, notes on every column, and an Instructions sheet. An export of the current catalogue can be edited and imported back.</p>
                     <div className="mt-4 flex flex-wrap gap-2">
@@ -74,7 +74,7 @@ export default function ToolImport({ total, maxRows, maxMb }: { total: number; m
                 </Step>
             </div>
 
-            <Card padded={false} className="mt-4">
+            <Card data-tour="import-upload" padded={false} className="mt-4">
                 <CardHeader icon="upload" title="3. Upload, check and import" description="Check file only reads the workbook. Import saves it." />
                 <div className="space-y-4 p-5">
                     <label className={cn('flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition', file ? 'border-primary bg-primary-soft/50' : 'border-border-strong hover:border-primary')}>

@@ -62,28 +62,28 @@ function ToolView({ tool }: { tool: Tool }) {
     return (
         <Page wide className="gap-6">
             <PageTitle back="/tools" eyebrow={`${CATEGORY_LABEL[tool.category]}${tool.subcategory ? ` · ${SUB_LABEL[tool.subcategory]}` : ''}`} title={tool.name} subtitle={`${tool.brand} · ${tool.model}`}
-                actions={<Link to={`/tools/${tool.id}/3d`} className={buttonClass('secondary', 'sm')} aria-label="Open full-screen 3D viewer"><Icon name="expand" /><span className="hidden sm:inline">Full screen</span></Link>} />
+                actions={<Link data-tour="tool-fullscreen" to={`/tools/${tool.id}/3d`} className={buttonClass('secondary', 'sm')} aria-label="Open full-screen 3D viewer"><Icon name="expand" /><span className="hidden sm:inline">Full screen</span></Link>} />
 
             <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
                 <div className="space-y-3 lg:sticky lg:top-6 lg:self-start">
-                    <div className="relative h-72 overflow-hidden rounded-3xl bg-gradient-to-b from-surface-2 via-surface to-surface-3 shadow-card sm:h-96">
+                    <div data-tour="tool-viewer" className="relative h-72 overflow-hidden rounded-3xl bg-gradient-to-b from-surface-2 via-surface to-surface-3 shadow-card sm:h-96">
                         <ToolViewer tool={tool} autoRotate={!showParts && autoRotate} reduce3D={reduce3D} animation={animation} playing={playing} showHotspots={showParts} selectedHotspotId={selected} resetKey={reset} onHotspotPress={pick} />
                         <div className="pointer-events-none absolute left-3 top-3 flex gap-1.5">
                             <Badge tone="neutral" icon="cube" className="bg-surface/90">{tool.model3d.file.startsWith('procedural://') ? 'Model' : '3D scan'}</Badge>
                             {tool.isSampleData ? <Badge tone="signal" className="bg-surface/90">Sample data</Badge> : null}
                         </div>
-                        <div className="absolute bottom-3 right-3 flex gap-1.5">
+                        <div data-tour="tool-viewer-controls" className="absolute bottom-3 right-3 flex gap-1.5">
                             {tool.model3d.animations.length ? <IconButton icon={playing ? 'pause' : 'play'} label={playing ? 'Pause animation' : 'Play animation'} className="bg-surface/90 shadow-sm" onClick={() => setPlaying((p) => !p)} /> : null}
                             <IconButton icon="refresh" label="Reset view" className="bg-surface/90 shadow-sm" onClick={() => setReset((n) => n + 1)} />
                         </div>
                     </div>
                     <p className="text-center text-xs text-muted">Drag to rotate · pinch or scroll to zoom · double-tap to reset{showParts ? ' · tap the orange dots' : ''}</p>
                     {tool.model3d.animations.length > 1 ? <div className="flex flex-wrap justify-center gap-2">{tool.model3d.animations.map((a) => <Chip key={a} label={a} selected={animation === a && playing} onClick={() => { setAnimation(a); setPlaying(true); }} />)}</div> : null}
-                    {role === 'instructor' ? <div className="flex justify-center"><SpotlightButton toolId={tool.id} /></div> : null}
+                    {role === 'instructor' ? <div data-tour="tool-spotlight" className="flex justify-center"><SpotlightButton toolId={tool.id} /></div> : null}
                 </div>
 
                 <div className="min-w-0 space-y-4">
-                    <div className="sticky top-14 z-10 -mx-4 bg-bg/90 px-4 py-1 backdrop-blur md:top-0 md:mx-0 md:px-0">
+                    <div data-tour="tool-tabs" className="sticky top-14 z-10 -mx-4 bg-bg/90 px-4 py-1 backdrop-blur md:top-0 md:mx-0 md:px-0">
                         <Segmented value={tab} onChange={setTab} options={TABS} className="w-full" />
                     </div>
 

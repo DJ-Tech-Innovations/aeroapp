@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { toast } from 'sonner';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { IconCredit, LogoMark } from '@/components/brand';
 import { Avatar, Button, cn, Icon, ProgressBar } from '@/components/ui';
@@ -8,6 +9,8 @@ import type { InstallStage } from '../lib/installer';
 import { useNetwork } from '../lib/network';
 import { useSession } from '../lib/session';
 import { useSettings } from '../lib/settings';
+import { learnerTourFor } from '../lib/tours';
+import { useAutoTour, useTour } from '@/components/tour';
 
 interface NavItem { to: string; label: string; icon: string; end?: boolean }
 const STUDENT: NavItem[] = [
@@ -104,9 +107,39 @@ function SyncPill() {
     const id = useSession((s) => s.profile?.id);
     const pending = usePending(id);
     const online = useNetwork((s) => s.online);
-    if (!online) return <span className="flex items-center gap-1.5 rounded-full bg-warning-soft px-2.5 py-1 text-xs font-medium text-warning"><Icon name="wifi-slash" />Offline</span>;
-    if (pending?.total) return <NavLink to="/profile" className="flex items-center gap-1.5 rounded-full bg-info-soft px-2.5 py-1 text-xs font-medium text-info"><Icon name="cloud-upload" />{pending.total} to sync</NavLink>;
-    return <span className="flex items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 text-xs font-medium text-success"><Icon name="cloud-check" />Synced</span>;
+    if (!online) return <span data-tour="sync-status" className="flex items-center gap-1.5 rounded-full bg-warning-soft px-2.5 py-1 text-xs font-medium text-warning"><Icon name="wifi-slash" />Offline</span>;
+    if (pending?.total) return <NavLink to="/profile" data-tour="sync-status" className="flex items-center gap-1.5 rounded-full bg-info-soft px-2.5 py-1 text-xs font-medium text-info"><Icon name="cloud-upload" />{pending.total} to sync</NavLink>;
+    return <span data-tour="sync-status" className="flex items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 text-xs font-medium text-success"><Icon name="cloud-check" />Synced</span>;
+}
+
+const navId = (n: NavItem) => `nav-${n.to === '/' ? 'home' : n.to.slice(1)}`;
+
+/** Replays the tips for the current screen. */
+function HelpButton({ className, label }: { className?: string; label?: boolean }) {
+    const { pathname } = useLocation();
+    const profile = useSession((s) => s.profile);
+    const show = () => {
+        const tour = learnerTourFor(pathname, profile?.role);
+        if (tour && profile) useTour.getState().start(tour, profile.id, true);
+        else toast('No tips for this screen yet');
+    };
+    return (
+        <button type="button" onClick={show} data-tour="help" aria-label="Show tips for this screen" className={className}>
+            <Icon name="interrogation" className={label ? 'text-[17px]' : undefined} />{label ? 'Help & tips' : null}
+        </button>
+    );
+}
+
+/** Starts the current screen's tour the first time this user opens it (after the welcome slides). */
+function TourRunner() {
+    const { pathname } = useLocation();
+    const profile = useSession((s) => s.profile);
+    const onboarded = useSettings((s) => s.onboarded);
+    const tour = learnerTourFor(pathname, profile?.role);
+    // Leaving a screen mid-tour drops that tour without marking it seen, so it shows next time.
+    useEffect(() => { const a = useTour.getState().active; if (a && a.tour.id !== tour?.id) useTour.setState({ active: null }); }, [tour?.id]);
+    useAutoTour(tour, profile?.id, onboarded);
+    return null;
 }
 
 function Chrome({ nav }: { nav: NavItem[] }) {
@@ -122,13 +155,14 @@ function Chrome({ nav }: { nav: NavItem[] }) {
                 </div>
                 <nav className="flex-1 space-y-1 p-3" aria-label="Primary">
                     {nav.map((n) => (
-                        <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => cn('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition', isActive ? 'bg-primary text-white shadow-md shadow-primary/25' : 'text-text-2 hover:bg-surface-2 hover:text-text')}>
+                        <NavLink key={n.to} to={n.to} end={n.end} data-tour={navId(n)} className={({ isActive }) => cn('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition', isActive ? 'bg-primary text-white shadow-md shadow-primary/25' : 'text-text-2 hover:bg-surface-2 hover:text-text')}>
                             {({ isActive }) => <><Icon name={n.icon} solid={isActive} className="text-[17px]" />{n.label}</>}
                         </NavLink>
                     ))}
-                    <NavLink to="/settings" className={({ isActive }) => cn('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition', isActive ? 'bg-primary text-white' : 'text-text-2 hover:bg-surface-2 hover:text-text')}>
+                    <NavLink to="/settings" data-tour="nav-settings" className={({ isActive }) => cn('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition', isActive ? 'bg-primary text-white' : 'text-text-2 hover:bg-surface-2 hover:text-text')}>
                         {({ isActive }) => <><Icon name="settings" solid={isActive} className="text-[17px]" />Settings</>}
                     </NavLink>
+                    <HelpButton label className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-text-2 transition hover:bg-surface-2 hover:text-text" />
                 </nav>
                 <div className="space-y-3 border-t border-border p-4">
                     <div className="flex justify-center"><SyncPill /></div>
@@ -147,7 +181,8 @@ function Chrome({ nav }: { nav: NavItem[] }) {
                         <LogoMark size={30} />
                         <span className="flex-1 font-bold text-text">AeroApp</span>
                         <SyncPill />
-                        <NavLink to="/settings" aria-label="Settings" className="flex size-9 items-center justify-center rounded-lg text-muted hover:bg-surface-2"><Icon name="settings" /></NavLink>
+                        <HelpButton className="flex size-9 items-center justify-center rounded-lg text-muted hover:bg-surface-2" />
+                        <NavLink to="/settings" aria-label="Settings" data-tour="nav-settings" className="flex size-9 items-center justify-center rounded-lg text-muted hover:bg-surface-2"><Icon name="settings" /></NavLink>
                     </div>
                 </header>
                 <Outlet />
@@ -157,7 +192,7 @@ function Chrome({ nav }: { nav: NavItem[] }) {
             <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 backdrop-blur-md md:hidden" aria-label="Primary">
                 <div className="flex">
                     {nav.map((n) => (
-                        <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => cn('flex h-[68px] flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold transition', isActive ? 'text-primary' : 'text-muted')}>
+                        <NavLink key={n.to} to={n.to} end={n.end} data-tour={navId(n)} className={({ isActive }) => cn('flex h-[68px] flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold transition', isActive ? 'text-primary' : 'text-muted')}>
                             {({ isActive }) => (
                                 <>
                                     <span className={cn('flex h-8 w-14 items-center justify-center rounded-full text-lg transition', isActive && 'bg-primary-soft')}><Icon name={n.icon} solid={isActive} /></span>
@@ -187,5 +222,5 @@ export function AppShell() {
     if (profile.role === 'admin') return <AdminOnlyScreen />;
     if (pathname === '/welcome') return <Outlet />;
     const fullscreen = FULLSCREEN.some((r) => r.test(pathname));
-    return <ContentGate>{fullscreen ? <Outlet /> : <Chrome nav={profile.role === 'instructor' ? INSTRUCTOR : STUDENT} />}</ContentGate>;
+    return <ContentGate><TourRunner />{fullscreen ? <Outlet /> : <Chrome nav={profile.role === 'instructor' ? INSTRUCTOR : STUDENT} />}</ContentGate>;
 }

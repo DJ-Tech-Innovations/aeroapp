@@ -7,6 +7,8 @@ import { Avatar, cn, DropdownContent, DropdownItem, DropdownLabel, DropdownMenu,
 import { InstallAppMenuItem } from '@/components/install-app';
 import { useTheme } from '@/lib/theme';
 import { can, type SharedProps } from '@/types';
+import { TourOverlay, useAutoTour, useTipsEnabled, useTour } from '@/components/tour';
+import { adminTourFor } from '@/lib/admin-tours';
 
 interface NavItem { title: string; href: string; icon: string; permission?: string; match?: string }
 const SECTIONS: { label: string; items: NavItem[] }[] = [
@@ -78,7 +80,7 @@ function Sidebar({ collapsed = false, onNavigate, onClose }: { collapsed?: boole
 
             <nav aria-label="Main navigation" className={cn('flex-1 overflow-y-auto py-4', collapsed ? 'space-y-1 px-3 no-scrollbar' : 'sidebar-scroll space-y-6 px-3')}>
                 {sections.map((section, si) => (
-                    <div key={section.label} className={cn(collapsed && si > 0 && 'border-t border-white/10 pt-1')}>
+                    <div key={section.label} data-tour={`nav-group-${section.label.toLowerCase()}`} className={cn(collapsed && si > 0 && 'border-t border-white/10 pt-1')}>
                         {!collapsed ? <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-blue-300/55">{section.label}</p> : null}
                         <ul className="space-y-1">
                             {section.items.map((item) => {
@@ -100,7 +102,7 @@ function Sidebar({ collapsed = false, onNavigate, onClose }: { collapsed?: boole
 
             {!collapsed ? (
                 <div className="shrink-0 space-y-3 border-t border-white/10 p-4">
-                    <a href="/app" className="flex items-center gap-3 rounded-lg bg-white/5 px-3 py-2.5 ring-1 ring-white/10 transition hover:bg-white/10">
+                    <a href="/app" data-tour="admin-learner-app" className="flex items-center gap-3 rounded-lg bg-white/5 px-3 py-2.5 ring-1 ring-white/10 transition hover:bg-white/10">
                         <span className="flex size-8 items-center justify-center rounded-md bg-amber-500/90 text-white"><Icon name="graduation-cap" /></span>
                         <span className="min-w-0 leading-tight">
                             <span className="block text-xs font-semibold text-white">Open learner app</span>
@@ -141,10 +143,12 @@ function AccountMenu() {
     const { props } = usePage<SharedProps>();
     const user = props.auth.user!;
     const { mode, setMode } = useTheme();
+    const tipsOn = useTipsEnabled(user.id);
+    const showPageTips = useShowPageTips();
     return (
         <DropdownMenu>
             <DropdownTrigger asChild>
-                <button type="button" className="flex items-center gap-2 rounded-full p-0.5 pr-2 transition hover:bg-surface-2" aria-label="Account menu">
+                <button type="button" data-tour="admin-account" className="flex items-center gap-2 rounded-full p-0.5 pr-2 transition hover:bg-surface-2" aria-label="Account menu">
                     <Avatar src={user.avatarUrl} name={user.fullName} initials={user.initials} size={34} />
                     <span className="hidden max-w-32 truncate text-sm font-medium text-text lg:block">{user.fullName || user.email}</span>
                     <Icon name="angle-small-down" className="hidden text-muted lg:block" />
@@ -163,6 +167,12 @@ function AccountMenu() {
                 <DropdownItem icon="graduation-cap" onSelect={() => (window.location.href = '/app')}>Open learner app</DropdownItem>
                 <InstallAppMenuItem />
                 <DropdownSeparator />
+                <DropdownLabel>Guided tips</DropdownLabel>
+                <DropdownItem icon="interrogation" onSelect={showPageTips}>Show tips for this page</DropdownItem>
+                <DropdownItem icon="bulb" onSelect={() => { useTour.getState().setEnabled(user.id, !tipsOn); toast.success(tipsOn ? 'Tips are off' : 'Tips are on'); }}>
+                    <span className="flex-1">Tips on each page</span><span className="text-xs font-semibold text-muted">{tipsOn ? 'On' : 'Off'}</span>
+                </DropdownItem>
+                <DropdownSeparator />
                 <DropdownLabel>Theme</DropdownLabel>
                 {(['light', 'dark', 'system'] as const).map((m) => (
                     <DropdownItem key={m} icon={{ light: 'sun', dark: 'moon', system: 'computer' }[m]} onSelect={() => setMode(m)}>
@@ -174,6 +184,32 @@ function AccountMenu() {
             </DropdownContent>
         </DropdownMenu>
     );
+}
+
+/** Replays the current page's tips (even if they were seen or turned off). */
+function useShowPageTips() {
+    const { component, props } = usePage<SharedProps>();
+    return () => {
+        const tour = adminTourFor(component);
+        const id = props.auth.user?.id;
+        if (tour && id) useTour.getState().start(tour, id, true);
+        else toast('No tips for this page yet');
+    };
+}
+
+function HelpButton() {
+    const show = useShowPageTips();
+    return <IconButton data-tour="help" icon="interrogation" label="Show tips for this page" onClick={show} />;
+}
+
+/** Starts the current page's tour the first time this person opens it. */
+function TourRunner() {
+    const { component, props } = usePage<SharedProps>();
+    const tour = adminTourFor(component);
+    // Leaving a page mid-tour drops that tour without marking it seen, so it shows next time.
+    useEffect(() => { const a = useTour.getState().active; if (a && a.tour.id !== tour?.id) useTour.setState({ active: null }); }, [tour?.id]);
+    useAutoTour(tour, props.auth.user?.id);
+    return null;
 }
 
 /** Shows server flash messages as toasts. */
@@ -196,6 +232,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     return (
         <div className="min-h-dvh bg-bg">
             <Flash />
+            <TourRunner />
+            <TourOverlay />
             <Dialog.Root open={open} onOpenChange={setOpen}>
                 <Dialog.Portal>
                     <Dialog.Overlay className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm data-[state=open]:animate-fade-in lg:hidden" />
@@ -213,11 +251,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
             <div className={cn('flex min-h-dvh flex-col transition-[padding] duration-200 ease-out', collapsed ? 'lg:pl-[4.5rem]' : 'lg:pl-64')}>
                 <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b border-border bg-surface/80 px-3 backdrop-blur-md sm:gap-3 sm:px-6 lg:px-8 print:hidden">
-                    <IconButton icon="menu-burger" label="Open navigation" className="lg:hidden" onClick={() => setOpen(true)} />
+                    <IconButton data-tour="admin-menu" icon="menu-burger" label="Open navigation" className="lg:hidden" onClick={() => setOpen(true)} />
                     <IconButton icon={collapsed ? 'sidebar' : 'sidebar-flip'} label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} className="hidden lg:inline-flex" onClick={toggle} />
                     <div className="hidden h-6 w-px bg-border sm:block" />
                     <Breadcrumbs />
                     <span className="hidden text-xs text-muted xl:inline">{new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                    <HelpButton />
                     <IconButton icon={dark ? 'sun' : 'moon'} label="Toggle theme" onClick={toggleTheme} />
                     <AccountMenu />
                 </header>
@@ -232,7 +271,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 /** Admin page header: title, description and actions, stacked on phones. */
 export function PageHeader({ title, description, actions, back, icon }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; back?: string; icon?: string }) {
     return (
-        <div className="mb-6 flex flex-col gap-4 border-b border-border pb-6 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+        <div data-tour="page-header" className="mb-6 flex flex-col gap-4 border-b border-border pb-6 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex min-w-0 items-start gap-3">
                 {back ? <Link href={back} className="mt-1 inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-muted shadow-xs hover:text-text" aria-label="Back"><Icon name="arrow-left" /></Link> : null}
                 {icon && !back ? <span className="mt-0.5 hidden size-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-xl text-primary-soft-fg sm:flex"><Icon name={icon} /></span> : null}
@@ -241,7 +280,7 @@ export function PageHeader({ title, description, actions, back, icon }: { title:
                     {description ? <p className="mt-1 max-w-3xl text-sm text-muted">{description}</p> : null}
                 </div>
             </div>
-            {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+            {actions ? <div data-tour="page-actions" className="flex flex-wrap items-center gap-2">{actions}</div> : null}
         </div>
     );
 }
