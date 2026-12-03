@@ -40,7 +40,7 @@ function HotspotMarker({ h, selected, onPick }: { h: Hotspot; selected: boolean;
         <sphereGeometry args={[0.06, 14, 10]} />
         <meshBasicMaterial color={selected ? '#FFFFFF' : '#FF6A1A'} depthTest={false} transparent opacity={0.95} />
       </mesh>
-      <mesh onClick={(e) => { if (e.delta > 6) return; e.stopPropagation(); onPick?.(h.id); }} onPointerOver={() => { document.body.style.cursor = 'pointer'; }} onPointerOut={() => { document.body.style.cursor = ''; }}>
+      <mesh onClick={(e) => { if (e.delta > 10) return; e.stopPropagation(); onPick?.(h.id); }} onPointerOver={() => { document.body.style.cursor = 'pointer'; }} onPointerOut={() => { document.body.style.cursor = ''; }}>
         <sphereGeometry args={[0.2, 8, 6]} />
         <meshBasicMaterial visible={false} />
       </mesh>
