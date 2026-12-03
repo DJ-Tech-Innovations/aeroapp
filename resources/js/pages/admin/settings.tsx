@@ -47,7 +47,7 @@ export default function Settings(p: Props) {
             <Head title="Settings" />
             <PageHeader title="Settings" icon="settings" description="Organization-wide settings. Changes apply to everyone immediately." />
             <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-                <nav className="flex gap-2 overflow-x-auto no-scrollbar lg:flex-col">
+                <nav data-tour="settings-tabs" className="flex gap-2 overflow-x-auto no-scrollbar lg:flex-col">
                     {TABS.map((t) => (
                         <button key={t.key} type="button" onClick={() => { setTab(t.key); history.replaceState(null, '', `?tab=${t.key}`); }}
                             className={cn('flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-left transition lg:w-full', tab === t.key ? 'bg-surface shadow-card' : 'text-muted hover:bg-surface/60 hover:text-text')}>

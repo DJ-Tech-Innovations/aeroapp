@@ -1,7 +1,28 @@
-import { Head, useForm, usePage } from '@inertiajs/react';
-import { Avatar, Badge, Button, Card, CardHeader, Field, Input } from '@/components/ui';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { toast } from 'sonner';
+import { Avatar, Badge, Button, Card, CardHeader, Field, Input, Switch } from '@/components/ui';
+import { useTipsEnabled, useTour } from '@/components/tour';
 import { PageHeader } from '@/layouts/admin-layout';
 import type { SharedProps } from '@/types';
+
+/** Guided tips: on/off for this user, and a way to see every page's tips again. */
+function TipsCard() {
+    const userId = usePage<SharedProps>().props.auth.user?.id;
+    const on = useTipsEnabled(userId);
+    if (!userId) return null;
+    return (
+        <Card data-tour="account-tips" padded={false}>
+            <CardHeader icon="bulb" title="Guided tips" description="Short walkthroughs that explain each page the first time you open it." />
+            <div className="divide-y divide-border px-5">
+                <Switch checked={on} onChange={(v) => { useTour.getState().setEnabled(userId, v); toast.success(v ? 'Tips are on' : 'Tips are off'); }} label="Show guided tips" description="Turn off if you already know your way around." />
+                <div className="flex flex-wrap items-center justify-between gap-3 py-4">
+                    <div><p className="text-sm font-medium text-text">Replay all tips</p><p className="text-xs text-muted">Start again from your home page.</p></div>
+                    <Button variant="secondary" icon="refresh" onClick={() => { useTour.getState().replayAll(userId); router.visit('/'); }}>Replay</Button>
+                </div>
+            </div>
+        </Card>
+    );
+}
 
 export default function Account({ profile }: { profile: { full_name: string; email: string; phone: string; avatar: string | null; initials: string } }) {
     const { props } = usePage<SharedProps>();
@@ -37,6 +58,7 @@ export default function Account({ profile }: { profile: { full_name: string; ema
                             <div className="flex justify-end sm:col-span-2"><Button type="submit" icon="key" loading={pw.processing}>Change password</Button></div>
                         </form>
                     </Card>
+                    <TipsCard />
                 </div>
             </div>
         </>

@@ -37,14 +37,14 @@ export default function Tools() {
             <OfflineBanner />
             <div className="sticky top-14 z-20 -mx-4 space-y-3 bg-bg/90 px-4 pb-2 pt-1 backdrop-blur md:top-0 md:mx-0 md:px-0">
                 <div className="flex items-center gap-2">
-                    <div className="relative flex-1">
+                    <div data-tour="tools-search" className="relative flex-1">
                         <Input icon="search" className="h-11 rounded-xl pr-9 text-base sm:text-sm" placeholder="Search tools, tags or aircraft uses" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search tools" />
                         {q ? <button type="button" onClick={() => setQ('')} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-muted" aria-label="Clear search"><Icon name="cross-small" /></button> : null}
                     </div>
-                    <IconButton icon="settings-sliders" label="Filters" active={showFilters || extra > 0} onClick={() => setShowFilters((v) => !v)} className="size-11 border border-border bg-surface" />
-                    <IconButton icon={grid ? 'list' : 'apps'} label={grid ? 'List view' : 'Grid view'} onClick={toggleView} className="hidden size-11 border border-border bg-surface sm:inline-flex" />
+                    <IconButton data-tour="tools-filters" icon="settings-sliders" label="Filters" active={showFilters || extra > 0} onClick={() => setShowFilters((v) => !v)} className="size-11 border border-border bg-surface" />
+                    <IconButton data-tour="tools-view" icon={grid ? 'list' : 'apps'} label={grid ? 'List view' : 'Grid view'} onClick={toggleView} className="hidden size-11 border border-border bg-surface sm:inline-flex" />
                 </div>
-                <div className="-mx-4 flex gap-2 overflow-x-auto px-4 no-scrollbar md:mx-0 md:px-0">
+                <div data-tour="tools-categories" className="-mx-4 flex gap-2 overflow-x-auto px-4 no-scrollbar md:mx-0 md:px-0">
                     <Chip label="All" count={counts?.total} selected={!category} onClick={() => setCategory(null)} />
                     {CATS.map((c) => <Chip key={c} icon={CATEGORY_ICON[c]} label={CATEGORY_LABEL[c].replace(' Tools', '')} count={counts?.byCategory[c]} selected={category === c} onClick={() => setCategory(category === c ? null : c)} />)}
                 </div>
@@ -66,7 +66,7 @@ export default function Tools() {
             ) : !tools.length ? (
                 <Card padded={false}><EmptyState icon="search" title="No tools match" description="Try another word or remove a filter." action={<Button variant="secondary" onClick={clear}>Clear filters</Button>} /></Card>
             ) : (
-                <ul className={cn('grid gap-3', grid ? 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4' : 'grid-cols-1 lg:grid-cols-2')}>
+                <ul data-tour="tools-list" className={cn('grid gap-3', grid ? 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4' : 'grid-cols-1 lg:grid-cols-2')}>
                     {tools.map((t) => (
                         <li key={t.id}>
                             <Link to={`/tools/${t.id}`} aria-label={`${t.name}, ${t.brand}`} className="group block h-full">

@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { Alert, Badge, Button, Card, Chip, cn, Icon, KV, ProgressBar, Segmented, Switch } from '@/components/ui';
 import { compareSemver, fmtBytes, fmtDate, type PackChangelog, type PackManifest } from '@/shared';
@@ -12,6 +12,7 @@ import { ServerPackSource } from '../lib/packSources';
 import { installStore, isIOS } from '../lib/pwa';
 import { useSession } from '../lib/session';
 import { useSettings } from '../lib/settings';
+import { useTipsEnabled, useTour } from '@/components/tour';
 import { getVoices, say, speechSupported } from '../lib/speech';
 
 function Row({ icon, title, sub, to, right }: { icon: string; title: string; sub?: string; to: string; right?: ReactNode }) {
@@ -44,6 +45,23 @@ function useAppUpdate() {
     return { waiting, check, apply };
 }
 
+/** Guided tips: on/off for this user, and a way to see every screen's tips again. */
+function TipsCard() {
+    const userId = useSession((s) => s.profile?.id);
+    const on = useTipsEnabled(userId);
+    const nav = useNavigate();
+    if (!userId) return null;
+    const replay = () => { useTour.getState().replayAll(userId); toast.success('Tips will show again on every screen'); nav('/'); };
+    return (
+        <Card data-tour="settings-tips" padded={false} className="divide-y divide-border px-4">
+            <Switch checked={on} onChange={(v) => { useTour.getState().setEnabled(userId, v); toast.success(v ? 'Tips are on' : 'Tips are off'); }} label="Show guided tips" description="Each screen explains itself the first time you open it." />
+            <button type="button" onClick={replay} className="flex w-full items-center gap-3 py-3 text-left">
+                <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-text">Replay all tips</span><span className="block text-xs text-muted">Start the tour again from the home screen</span></span><Icon name="refresh" className="text-muted" />
+            </button>
+        </Card>
+    );
+}
+
 export function Settings() {
     const s = useSettings();
     const pack = useActivePack();
@@ -53,13 +71,13 @@ export function Settings() {
     return (
         <Page>
             <PageTitle back="/" title="Settings" />
-            <Card padded={false} className="divide-y divide-border">
+            <Card data-tour="settings-menu" padded={false} className="divide-y divide-border">
                 <Row icon="cloud-download" title="Content updates" sub="Install new tools and quizzes" to="/settings/updates" right={pack ? <Badge tone="primary">v{pack.version}</Badge> : null} />
                 <Row icon="volume" title="Voice-over" sub="Speed, pitch and voice" to="/settings/voice" />
                 <Row icon="info" title="About" to="/settings/about" />
             </Card>
 
-            <Card className="space-y-3">
+            <Card data-tour="settings-app" className="space-y-3">
                 <div className="flex items-center gap-3">
                     <span className="flex size-9 items-center justify-center rounded-xl bg-primary-soft text-primary-soft-fg"><Icon name="smartphone" /></span>
                     <div className="flex-1"><p className="font-medium text-text">App version {APP_VERSION}</p><p className="text-xs text-muted">{installed ? 'Installed on this device' : 'Running in the browser'}</p></div>
@@ -70,7 +88,9 @@ export function Settings() {
                     : <p className="text-xs text-muted">{isIOS() ? 'On iPhone/iPad: tap Share in Safari, then “Add to Home Screen”.' : 'Use your browser menu → “Install app” or “Add to Home screen”.'}</p>) : null}
             </Card>
 
-            <Card className="space-y-4">
+            <TipsCard />
+
+            <Card data-tour="settings-appearance" className="space-y-4">
                 <div><p className="label-caps mb-2">Appearance</p><Segmented value={s.theme} onChange={(theme) => s.set({ theme })} className="w-full" options={[{ value: 'light', label: 'Light', icon: 'sun' }, { value: 'dark', label: 'Dark', icon: 'moon' }, { value: 'system', label: 'System', icon: 'computer' }]} /></div>
                 <div><p className="label-caps mb-2">Units</p><Segmented value={s.units} onChange={(units) => s.set({ units })} className="w-full" options={[{ value: 'english', label: 'Inches / pounds' }, { value: 'metric', label: 'mm / kg' }]} /></div>
             </Card>
@@ -154,7 +174,7 @@ export function Updates() {
     return (
         <Page>
             <PageTitle back="/settings" title="Content updates" subtitle="Updates are manual. A new pack replaces the tool catalogue; your quiz history is always kept." />
-            <Card className="flex items-center gap-4">
+            <Card data-tour="updates-current" className="flex items-center gap-4">
                 <span className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-900 to-blue-600 font-mono text-sm font-bold text-white shadow-md">v{pack?.version.split('.').slice(0, 2).join('.') ?? '—'}</span>
                 <div className="min-w-0 flex-1 text-sm">
                     <p className="font-semibold text-text">Installed pack v{pack?.version ?? '—'}</p>
@@ -162,7 +182,7 @@ export function Updates() {
                     <p className="text-xs text-muted">Last checked {lastChecked ? fmtDate(lastChecked) : 'never'}</p>
                 </div>
             </Card>
-            <Button size="lg" icon="refresh" onClick={check} loading={phase.k === 'checking'} disabled={busy}>{phase.k === 'checking' ? 'Checking…' : 'Check for updates'}</Button>
+            <Button data-tour="updates-check" size="lg" icon="refresh" onClick={check} loading={phase.k === 'checking'} disabled={busy}>{phase.k === 'checking' ? 'Checking…' : 'Check for updates'}</Button>
 
             {phase.k === 'upToDate' ? <Alert tone="success" title="You're up to date">Pack v{phase.current} is the latest.</Alert> : null}
             {phase.k === 'offline' ? <Alert tone="warning" icon="wifi-slash" title="You're offline">Connect to the internet to check for updates.</Alert> : null}

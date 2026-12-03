@@ -22,7 +22,7 @@ const SECTIONS = [
 
 function Section({ id, title, description, icon, children, className }: { id: string; title: string; description?: ReactNode; icon: string; children: ReactNode; className?: string }) {
     return (
-        <Card padded={false} id={id} className="scroll-mt-24">
+        <Card padded={false} id={id} data-tour={`section-${id}`} className="scroll-mt-24">
             <CardHeader title={title} description={description} icon={icon} />
             <div className={cn('p-5', className)}>{children}</div>
         </Card>
@@ -200,7 +200,7 @@ export default function ToolEditor({ tool, published, archetypes, videos, jobs, 
 
                 <aside className="hidden xl:block">
                     <div className="sticky top-24 space-y-4">
-                        <Card padded={false}>
+                        <Card data-tour="editor-save" padded={false}>
                             <div className="p-4"><Switch checked={f.isPublished} disabled={!manage} onChange={(v) => set('isPublished', v)} label="Include in next pack" description="Off = draft, kept out of content packs." /></div>
                             {manage ? (
                                 <div className="space-y-2 border-t border-border p-4">
@@ -209,7 +209,7 @@ export default function ToolEditor({ tool, published, archetypes, videos, jobs, 
                                 </div>
                             ) : null}
                         </Card>
-                        <Card padded={false} className="p-2">
+                        <Card data-tour="editor-outline" padded={false} className="p-2">
                             <p className="label-caps px-2 pb-1 pt-2">On this page</p>
                             {SECTIONS.map((s) => <a key={s.id} href={`#${s.id}`} className="flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm text-text-2 hover:bg-surface-2 hover:text-text"><Icon name={s.icon} className="text-muted" />{s.label}</a>)}
                         </Card>
@@ -218,7 +218,7 @@ export default function ToolEditor({ tool, published, archetypes, videos, jobs, 
             </div>
 
             {manage ? (
-                <div className="sticky bottom-0 z-20 -mx-4 mt-6 flex items-center gap-3 border-t border-border bg-surface/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 xl:hidden">
+                <div data-tour="editor-save" className="sticky bottom-0 z-20 -mx-4 mt-6 flex items-center gap-3 border-t border-border bg-surface/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 xl:hidden">
                     <Switch checked={f.isPublished} onChange={(v) => set('isPublished', v)} label="Published" />
                     <Button icon="disk" loading={saving} onClick={save} className="shrink-0">{tool ? 'Save' : 'Create'}</Button>
                 </div>

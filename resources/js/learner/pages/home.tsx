@@ -66,7 +66,7 @@ function StudentHome() {
     const stats = useLiveQuery(() => studentStats(profile.id), [profile.id]);
     return (
         <Page wide>
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-950 via-blue-900 to-blue-700 p-6 text-white shadow-card sm:p-8">
+            <div data-tour="home-hero" className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-950 via-blue-900 to-blue-700 p-6 text-white shadow-card sm:p-8">
                 <div className="bg-grid absolute inset-0 opacity-40" />
                 <div className="absolute -right-10 -top-10 size-48 rounded-full bg-blue-400/20 blur-2xl" />
                 <div className="relative">
@@ -91,7 +91,7 @@ function StudentHome() {
             {quizzes?.map((q) => <Continue key={q.id} quiz={q} userId={profile.id} />)}
 
             <SectionTitle title="Browse by category" action={<Link to="/tools" className="text-sm font-semibold text-primary">All tools</Link>} />
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div data-tour="home-categories" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {(Object.keys(CATEGORY_LABEL) as Category[]).map((c) => (
                     <Link key={c} to={`/tools?category=${c}`} className={cn('group flex flex-col gap-3 rounded-2xl bg-gradient-to-br p-4 ring-1 ring-inset ring-border transition hover:ring-primary/40', CAT_STYLE[c])}>
                         <span className="flex size-11 items-center justify-center rounded-xl bg-surface text-xl shadow-sm"><Icon name={CATEGORY_ICON[c]} /></span>
@@ -102,7 +102,7 @@ function StudentHome() {
 
             <SectionTitle title="Recently viewed" />
             {recent === undefined ? <Skeleton className="h-36" /> : recent.length ? (
-                <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 no-scrollbar sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-4">
+                <div data-tour="home-recent" className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 no-scrollbar sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-4">
                     {recent.map((t) => (
                         <Link key={t.id} to={`/tools/${t.id}`} className="w-40 shrink-0 snap-start sm:w-auto">
                             <Card interactive className="flex h-full flex-col gap-3 p-4">
@@ -112,7 +112,7 @@ function StudentHome() {
                         </Link>
                     ))}
                 </div>
-            ) : <Card padded={false}><EmptyState icon="eye" title="Nothing viewed yet" description="Tools you open will show up here." /></Card>}
+            ) : <Card data-tour="home-recent" padded={false}><EmptyState icon="eye" title="Nothing viewed yet" description="Tools you open will show up here." /></Card>}
 
             {quizzes?.length ? (
                 <>
@@ -137,7 +137,7 @@ function InstructorHome() {
             <OfflineBanner />
             {ov.data?.stale ? <p className="flex items-center gap-2 text-xs text-warning"><Icon name="time-past" />Showing saved class data from your last connection.</p> : null}
             <UpdateBanner />
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div data-tour="instr-stats" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <StatCard label="Students" value={d?.students ?? '—'} icon="users" />
                 <StatCard label="Class average" value={d ? `${d.averageScore}%` : '—'} icon="chart-histogram" tone="success" />
                 <StatCard label="Active students" value={d ? `${d.activeStudents}/${d.students}` : '—'} icon="badge-check" tone="info" />
@@ -145,9 +145,9 @@ function InstructorHome() {
             </div>
             <InstallCard />
             <SectionTitle title="Class spotlight" />
-            <SpotlightCard manage />
+            <div data-tour="instr-spotlight"><SpotlightCard manage /></div>
             <SectionTitle title="Quiz results" action={<Link to="/results" className="text-sm font-semibold text-primary">All results</Link>} />
-            <div className="grid gap-3 sm:grid-cols-2">{quizzes?.map((q) => <QuizCard key={q.id} quiz={q} />)}</div>
+            <div data-tour="instr-quizzes" className="grid gap-3 sm:grid-cols-2">{quizzes?.map((q) => <QuizCard key={q.id} quiz={q} />)}</div>
         </Page>
     );
 }

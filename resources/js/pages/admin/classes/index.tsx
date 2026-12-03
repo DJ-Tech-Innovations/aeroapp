@@ -39,7 +39,7 @@ export default function Classes({ classes, filters, instructors }: Props) {
                 actions={manage ? <Button icon="add" onClick={() => setOpen(true)}>New class</Button> : null} />
             <Toolbar><SearchInput value={f.values.q} onChange={(v) => f.set('q', v)} placeholder="Search classes" /></Toolbar>
             {classes.data.length ? (
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <div data-tour="classes-list" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {classes.data.map((c) => (
                         <Link key={c.id} href={`/admin/classes/${c.id}`} className="group">
                             <Card interactive className="h-full">

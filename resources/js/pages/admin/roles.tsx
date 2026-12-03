@@ -33,7 +33,7 @@ function Matrix({ role, permissions }: { role: Role; permissions: Permission[] }
     };
 
     return (
-        <Card padded={false} className="overflow-hidden">
+        <Card data-tour="roles-permissions" padded={false} className="overflow-hidden">
             <div className="flex flex-col gap-4 border-b border-border p-5 sm:flex-row sm:items-start sm:justify-between">
                 <div className="grid flex-1 gap-3 sm:max-w-xl">
                     <Field label="Role name" error={form.errors.label}><Input value={form.data.label} onChange={(e) => form.setData('label', e.target.value)} /></Field>
@@ -101,7 +101,7 @@ export default function Roles({ roles, permissions, selected }: Props) {
             <PageHeader title="Roles & permissions" icon="shield-check" description="A role is a named set of permissions. Give each person one or more roles on the Users page."
                 actions={<Button icon="add" onClick={() => setCreating(true)}>New role</Button>} />
             <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
-                <div className="space-y-2">
+                <div data-tour="roles-list" className="space-y-2">
                     {roles.map((r) => (
                         <Link key={r.id} href={`/admin/roles?role=${r.name}`} preserveScroll preserveState={false}
                             className={cn('block rounded-xl border p-4 transition', r.name === role?.name ? 'border-primary bg-primary-soft shadow-sm' : 'border-border bg-surface hover:border-border-strong')}>

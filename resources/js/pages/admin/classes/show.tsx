@@ -63,7 +63,7 @@ export default function ClassShow({ klass, instructors, candidates }: Props) {
                     <Button variant="secondary" icon="pencil" onClick={() => setModal('edit')}>Edit</Button>
                     <Button icon="user-add" onClick={() => setModal('add')}>Add students</Button>
                 </> : null} />
-            <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
+            <div data-tour="class-stats" className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
                 <StatCard label="Students" value={klass.students.length} icon="users" />
                 <StatCard label="Class average" value={avg != null ? `${avg}%` : '—'} icon="chart-histogram" tone="success" />
                 <StatCard label="Attempts" value={klass.students.reduce((a, s) => a + s.attempts, 0)} icon="list-check" tone="info" className="col-span-2 lg:col-span-1" />

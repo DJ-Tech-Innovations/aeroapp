@@ -46,20 +46,20 @@ export default function Result() {
     return (
         <Page>
             {auto ? <div className="flex items-center gap-3 rounded-xl border border-warning/30 bg-warning-soft px-4 py-3 text-sm font-medium text-text"><Icon name="hourglass-end" className="text-warning" />Time ran out — your exam was submitted automatically.</div> : null}
-            <Card className="flex flex-col items-center gap-3 py-8 text-center">
+            <Card data-tour="result-score" className="flex flex-col items-center gap-3 py-8 text-center">
                 <ScoreRing pct={pct} passed={attempt.passed} />
                 <h1 className="text-2xl font-bold text-text">{attempt.passed ? 'You passed!' : 'Not passed yet'}</h1>
                 <p className="text-sm text-muted">{attempt.score} of {attempt.maxScore} points · pass mark {quiz?.passingPercent ?? '—'}%</p>
                 <p className="text-xs text-muted">{attempt.quizTitle} · pack v{attempt.packVersion}</p>
                 {attempt.syncStatus === 'synced' ? <Badge tone="success" icon="cloud-check">Synced with your instructor</Badge> : <Badge tone="warning" icon="cloud-upload">Saved on this device — uploads when online</Badge>}
             </Card>
-            <div className="flex gap-3">
+            <div data-tour="result-actions" className="flex gap-3">
                 {canRetry ? <Button size="lg" className="flex-1" icon="refresh" onClick={retry} loading={busy}>Try again</Button> : null}
                 <Button size="lg" className="flex-1" variant="secondary" icon="check" onClick={() => nav('/quizzes', { replace: true })}>Done</Button>
             </div>
             {quiz && st && st.left === 0 ? <p className="text-center text-xs text-muted">No attempts left for this {quiz.mode}.</p> : null}
 
-            <div className="mt-2 flex items-center justify-between">
+            <div data-tour="result-review" className="mt-2 flex items-center justify-between">
                 <h2 className="text-lg font-semibold text-text">Question review</h2>
                 <div className="flex gap-1 rounded-lg bg-surface-2 p-1 text-xs">
                     {(['all', 'wrong'] as const).map((f) => <button key={f} type="button" onClick={() => setFilter(f)} className={cn('rounded-md px-2.5 py-1 font-medium', filter === f ? 'bg-surface text-text shadow-sm' : 'text-muted')}>{f === 'all' ? `All (${questions.length})` : `Missed (${wrong.length})`}</button>)}

@@ -26,12 +26,12 @@ export function Students() {
             <PageTitle title="Students" subtitle="Everyone in the classes you teach." />
             <OfflineBanner />
             <Stale on={r.data?.stale} />
-            <Input icon="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search students" className="h-11" />
+            <div data-tour="students-search"><Input icon="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search students" className="h-11" /></div>
             {r.loading ? <div className="grid gap-3 sm:grid-cols-2"><Skeleton className="h-20" /><Skeleton className="h-20" /></div>
                 : r.error ? <Card className="text-sm text-danger">{r.error}</Card>
                     : !list.length ? <Card padded={false}><EmptyState icon="users" title="No students" description="Ask an admin to add students to your class." /></Card>
                         : (
-                            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                            <div data-tour="students-list" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                                 {list.map((s) => (
                                     <Link key={`${s.classId}:${s.id}`} to={`/students/${s.id}`}>
                                         <Card interactive className="flex items-center gap-3 p-4">
@@ -91,7 +91,7 @@ export function Results() {
             <PageTitle title="Results" subtitle="Pick a quiz to see best scores per student and the most-missed questions." />
             <OfflineBanner />
             {!quizzes ? <Skeleton className="h-40" /> : !quizzes.length ? <Card padded={false}><EmptyState icon="list-check" title="No quizzes in this pack" /></Card>
-                : <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{quizzes.map((q) => <QuizCard key={q.id} quiz={q} />)}</div>}
+                : <div data-tour="results-list" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{quizzes.map((q) => <QuizCard key={q.id} quiz={q} />)}</div>}
         </Page>
     );
 }

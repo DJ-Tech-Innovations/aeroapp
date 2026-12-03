@@ -63,7 +63,7 @@ export default function Packs(p: Props) {
             <PageHeader title="Content packs" icon="box" description="A pack is an immutable, versioned snapshot of every published tool and quiz. Learners install it manually — it then works fully offline." />
 
             {publish ? (
-                <Card padded={false} className="mb-6">
+                <Card data-tour="pack-publish" padded={false} className="mb-6">
                     <CardHeader icon="rocket-lunch" title="Publish a new pack" description={<>Will contain <b className="text-text">{p.next.tools} tools</b> and <b className="text-text">{p.next.quizzes} quizzes</b>{p.latest ? <> · live: v{p.latest.version} ({p.latest.tools} tools)</> : null}</>} />
                     <div className="grid gap-6 p-5 lg:grid-cols-[1.2fr_1fr]">
                         <div className="space-y-4">
